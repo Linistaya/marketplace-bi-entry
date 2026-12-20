@@ -24,7 +24,9 @@ async function connect() {
   const timer = setTimeout(() => controller.abort(), 45000);
   const options = {signal: controller.signal, credentials:"omit", cache:"no-store", redirect:"error"};
   try {
-    const origin = (await (await fetch("origin.txt?t="+Date.now(), options)).text()).trim();
+    const response = await fetch("https://api.github.com/repos/Linistaya/marketplace-bi-entry/contents/origin.txt?ref=live&t="+Date.now(),options);
+    if (!response.ok) throw Error();
+    const origin = atob((await response.json()).content).trim();
     if (!/^https:\/\/[a-z0-9-]+\.app\.lhr\.life$/.test(origin)) throw Error();
     const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2,"0")).join("");
     const proof = await fetch(origin+"/static/entry-proof?nonce="+nonce,options);
