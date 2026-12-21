@@ -1,47 +1,12 @@
 <!doctype html>
 <html lang="ru">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<title>Вход в Marketplace BI</title>
-<style>
-body{margin:0;min-height:100svh;display:grid;place-items:center;background:#101217;color:#f1f5ff;font:16px/1.5 system-ui}
-main{width:min(80vw,25rem);padding:2rem;border:1px solid #323647;border-radius:16px;background:#20232e}
-h1{font-size:1.55rem;margin:0}p{color:#c1cada}button{background:#94caff;border:none;padding:.75rem 1rem;border-radius:8px;font:inherit;cursor:pointer}
-</style>
-<main><h1>Marketplace BI</h1><p role="status">Подключаемся к приложению…</p>
-<button hidden>Попробовать снова</button><noscript>Для входа нужен JavaScript.</noscript></main>
-<script>
-const statusText = document.querySelector("p"), button = document.querySelector("button");
-const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE92/YmKBxrsZd3+85ODtPnH+XZCGiPJhMrz14y1xp+yFtkK33lRTZwrNJ/zzy4f1XdtGtAfpcKXV1JUeEOPD9Bg==";
-let retry;
-async function connect() {
-  clearTimeout(retry);
-  button.hidden = true;
-  statusText.textContent = "Подключаемся к приложению…";
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 45000);
-  const options = {signal: controller.signal, credentials:"omit", cache:"no-store", redirect:"error"};
-  try {
-    const response = await fetch("https://api.github.com/repos/Linistaya/marketplace-bi-entry/contents/origin.txt?ref=live&t="+Date.now(),options);
-    if (!response.ok) throw Error();
-    const origin = atob((await response.json()).content).trim();
-    if (!/^https:\/\/[a-z0-9-]+\.app\.lhr\.life$/.test(origin)) throw Error();
-    const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2,"0")).join("");
-    const proof = await fetch(origin+"/static/entry-proof?nonce="+nonce,options);
-    if (!proof.ok) throw Error();
-    const key = await crypto.subtle.importKey("spki", bytes(publicKey), {name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
-    const message = new TextEncoder().encode("bi-entry-v1:"+origin+":"+nonce);
-    if (!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,bytes(await proof.text()),message)) throw Error();
-    location.replace(origin+"/login");
-  } catch {
-    statusText.textContent = "Сервер пока недоступен. Повторим попытку через 30 секунд.";
-    button.hidden = false;
-    retry = setTimeout(connect,30000);
-  } finally { clearTimeout(timer); }
-}
-button.onclick = connect;
-connect();
-</script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="refresh" content="0;url=https://80.173.74.123/login">
+  <title>Вход в Marketplace BI</title>
+  <style>body{background:#101217;color:#f1f5ff;font:16px/1.5 system-ui;display:grid;place-items:center;min-height:90vh}a{color:#94caff}</style>
+</head>
+<body><main><h1>Marketplace BI</h1><a href="https://80.173.74.123/login">Открыть приложение</a></main></body>
 </html>
